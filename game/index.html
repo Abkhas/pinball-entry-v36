@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE TABLE REMEMBERS</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04070a; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  /* The frame is 1024x640; the page letterboxes it on whatever screen it lands on. */
+  #stage {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(100vw, 160dvh); height: auto; aspect-ratio: 1024 / 640;
+    display: block; background: #04070a; touch-action: none;
+    box-shadow: 0 0 120px rgba(0,0,0,0.9);
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1024" height="640" aria-label="THE TABLE REMEMBERS: a pinball machine that wears down as you play it. Damage persists between balls, repairs cost score, and the table's condition is your score multiplier."></canvas>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
