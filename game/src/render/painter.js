@@ -83,7 +83,7 @@ export function panel(ctx, x, y, w, h, opts = {}) {
   roundRectPath(ctx, x, y, w, h, radius, cut);
   const grad = ctx.createLinearGradient(x, y, x, y + h);
   grad.addColorStop(0, fill);
-  grad.addColorStop(1, 'rgba(3,7,9,0.94)');
+  grad.addColorStop(1, 'rgba(22,13,6,0.95)');
   ctx.fillStyle = grad;
   ctx.fill();
   ctx.shadowBlur = 0;
@@ -94,7 +94,7 @@ export function panel(ctx, x, y, w, h, opts = {}) {
   ctx.beginPath();
   ctx.moveTo(x + cut, y + 0.5);
   ctx.lineTo(x + w - radius, y + 0.5);
-  ctx.strokeStyle = 'rgba(190,235,240,0.22)';
+  ctx.strokeStyle = 'rgba(255,226,176,0.3)';
   ctx.stroke();
   if (rivets) {
     const step = (w - 24) / Math.max(1, rivets - 1);

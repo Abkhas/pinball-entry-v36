@@ -97,7 +97,7 @@ function drawMessage(ctx, game) {
   if ('letterSpacing' in ctx) ctx.letterSpacing = '1.6px';
   const w = ctx.measureText(t).width + 34;
   roundRectPath(ctx, W / 2 - w / 2, y - 20, w, 28, 6);
-  ctx.fillStyle = 'rgba(4,10,13,0.82)';
+  ctx.fillStyle = 'rgba(24,15,7,0.85)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(240,162,58,0.45)';
   ctx.stroke();
@@ -172,9 +172,9 @@ function drawReport(ctx, game) {
   const w = W - 108;
   const h = 470;
 
-  ctx.fillStyle = 'rgba(2,5,7,0.86)';
+  ctx.fillStyle = 'rgba(18,11,5,0.86)';
   ctx.fillRect(0, 0, W, H);
-  panel(ctx, x, y, w, h, { glow: 'rgba(240,162,58,0.22)', rivets: 7, fill: 'rgba(8,14,17,0.95)' });
+  panel(ctx, x, y, w, h, { glow: 'rgba(240,162,58,0.22)', rivets: 7, fill: 'rgba(26,17,8,0.95)' });
 
   text(ctx, `BALL ${report.ballNumber} DAMAGE REPORT`, x + 28, y + 38, {
     size: 11, color: COLORS.amber, spacing: 3.4,
@@ -264,7 +264,7 @@ function drawReport(ctx, game) {
 
 /** The screen between balls, when the machine is out of balls. */
 function drawGameOver(ctx, game) {
-  ctx.fillStyle = 'rgba(2,5,7,0.72)';
+  ctx.fillStyle = 'rgba(18,11,5,0.72)';
   ctx.fillRect(0, 0, W, H);
   const x = 212;
   const y = 150;
@@ -286,7 +286,7 @@ function drawGameOver(ctx, game) {
 
 /** The attract screen: the machine before a coin. */
 function drawAttract(ctx, game) {
-  ctx.fillStyle = 'rgba(2,5,7,0.55)';
+  ctx.fillStyle = 'rgba(18,11,5,0.55)';
   ctx.fillRect(0, 0, W, H);
   const x = 132;
   const y = 156;
@@ -304,57 +304,81 @@ function drawAttract(ctx, game) {
   text(ctx, 'PRESS ENTER', W / 2, y + 268, { size: 16, color: COLORS.teal, align: 'center', spacing: 5, alpha: 0.55 + pulse * 0.45 });
 }
 
-/** The cover: one headline decision, three priced answers, the rival, and the machine's spec. */
+/** The cover: the lit machine owns the middle of the frame, with one rule across the top and the
+ * three priced answers along the bottom edge, where a caption belongs. */
 export function drawCover(ctx, game) {
-  // Top banner.
-  const g = ctx.createLinearGradient(0, 0, 0, 142);
-  g.addColorStop(0, 'rgba(3,8,11,0.97)');
-  g.addColorStop(1, 'rgba(3,8,11,0.66)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, 142);
-  ctx.beginPath();
-  ctx.moveTo(0, 142);
-  ctx.lineTo(W, 142);
-  ctx.strokeStyle = 'rgba(240,162,58,0.5)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  text(ctx, 'THE TABLE REMEMBERS · MODEL 347 · SELF-DEGRADING PINBALL', 28, 31, {
-    size: 12, color: COLORS.amber, spacing: 3.2,
-  });
-  text(ctx, `LIVE TABLE ${Math.round(game.condition)}% ${multText(game.mult)} · BALL ${game.state.ballNumber} OF ${BALLS}`, W - 28, 31, {
-    size: 12, color: COLORS.teal, align: 'right', spacing: 2.2,
-  });
-  // The decision, read off the live table: what it is worth now, and what one drain takes off it.
   const cond = game.condition;
   const afterDrain = Math.max(DAMAGE.floor, cond - DAMAGE.drain);
   const nextBall = Math.min(BALLS, game.state.ballNumber + 1);
-  text(ctx, `BALL ${game.state.ballNumber} IS LIVE AT ${Math.round(cond)}% (${multText(game.mult)}).`, 28, 75, {
-    size: 28, color: COLORS.ink, weight: '800', spacing: 0.4, shadow: 18, shadowColor: 'rgba(0,0,0,0.9)',
+
+  // Top banner: kicker, the one rule with its number, the live consequence, then the question.
+  const bannerH = 150;
+  const g = ctx.createLinearGradient(0, 0, 0, bannerH);
+  g.addColorStop(0, 'rgba(64,40,20,0.97)');
+  g.addColorStop(0.6, 'rgba(58,36,18,0.95)');
+  g.addColorStop(1, 'rgba(56,34,17,0.93)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, bannerH);
+  ctx.beginPath();
+  ctx.moveTo(0, bannerH - 0.5);
+  ctx.lineTo(W, bannerH - 0.5);
+  ctx.strokeStyle = 'rgba(255,196,106,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  text(ctx, 'THE TABLE REMEMBERS · MODEL 347 · SELF-DEGRADING PINBALL', 28, 27, {
+    size: 12, color: COLORS.amber, spacing: 3.2, shadow: 8, shadowColor: 'rgba(20,10,2,0.9)',
   });
-  text(ctx, `THE FIRST DRAIN COSTS ${DAMAGE.drain}%: BALL ${nextBall} PLAYS AT ${Math.round(afterDrain)}% (${multText(DAMAGE.multiplier(afterDrain))}).`, 28, 111, {
-    size: 28, color: COLORS.amber, weight: '800', spacing: 0.2, shadow: 18, shadowColor: 'rgba(60,20,0,0.9)',
+  // The rival sits in the corner as one line: name, then the number to beat, right-aligned.
+  const measure = (str, size, weight, font) => {
+    ctx.save();
+    ctx.font = `${weight} ${size}px ${font}`;
+    const w = ctx.measureText(str).width;
+    ctx.restore();
+    return w;
+  };
+  const scoreW = measure(money(RIVAL.score), 15, '700', MONO);
+  const nameW = measure(RIVAL.name, 12, '800', FONT) + RIVAL.name.length * 1.2;
+  mono(ctx, money(RIVAL.score), W - 28, 28, {
+    size: 15, color: COLORS.amber, align: 'right', shadow: 8, shadowColor: 'rgba(20,10,2,0.9)',
+  });
+  text(ctx, RIVAL.name, W - 28 - scoreW - 14, 27, {
+    size: 12, color: COLORS.ink, weight: '800', align: 'right', spacing: 1.2, shadow: 8, shadowColor: 'rgba(20,10,2,0.9)',
+  });
+  text(ctx, 'TO BEAT', W - 28 - scoreW - 24 - nameW, 27, {
+    size: 10.5, color: COLORS.muted, align: 'right', spacing: 2.4, shadow: 8, shadowColor: 'rgba(20,10,2,0.9)',
   });
 
-  // The decision: three priced answers.
-  const x = 24;
-  const y = 168;
-  const w = 396;
-  const rowH = 101;
-  text(ctx, 'WHAT DO YOU DO WITH THE BALL YOU HAVE LEFT?', x + 4, 154, {
-    size: 11, color: COLORS.muted, spacing: 2.2,
+  // Rule and number in one line, consequence and loss in the next: one thought per line.
+  text(ctx, 'EVERY HIT WEARS THE TABLE DOWN. EVERY DRAIN TAKES 7%.', 28, 68, {
+    size: 26, color: COLORS.ink, weight: '800', spacing: 0.3, shadow: 16, shadowColor: 'rgba(20,10,2,0.95)',
+  });
+  text(ctx, `BALL ${game.state.ballNumber} AT ${Math.round(cond)}% ${multText(game.mult)}  ·  DRAIN AND BALL ${nextBall} PLAYS AT ${Math.round(afterDrain)}% ${multText(DAMAGE.multiplier(afterDrain))}`, 28, 100, {
+    size: 24, color: COLORS.amber, weight: '800', spacing: 0.2, shadow: 16, shadowColor: 'rgba(40,16,0,0.95)',
+  });
+  ctx.beginPath();
+  ctx.moveTo(28, 118);
+  ctx.lineTo(W - 28, 118);
+  ctx.strokeStyle = 'rgba(255,196,106,0.28)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  text(ctx, 'WHAT DO YOU DO WITH THE BALL YOU HAVE LEFT?', 28, 139, {
+    size: 11.5, color: 'rgba(255,238,208,0.92)', weight: '800', spacing: 2.2,
+  });
+  text(ctx, 'KEYS 1 – 3  ·  LIVE FROM THE PANEL', W - 28, 139, {
+    size: 10.5, color: 'rgba(232,206,170,0.8)', weight: '700', align: 'right', spacing: 2,
   });
 
+  // The decision: three priced answers along the bottom edge, side by side.
   const patch = REPAIRS.find((r) => r.key === 'patch');
   const flipper = REPAIRS.find((r) => r.key === 'flipper');
   const gain = (base, add) => Math.min(100, base + add);
-  const worth = (c) => multText(DAMAGE.multiplier(gain(c, 0)));
   const options = [
     {
       n: '1',
       label: 'PATCH THE TABLE',
       price: patch.price,
-      payoff: `+${patch.condition}% → ${Math.round(gain(cond, patch.condition))}% (${worth(cond + patch.condition)})`,
+      payoff: `+${patch.condition}% → ${Math.round(gain(cond, patch.condition))}% (${multText(DAMAGE.multiplier(gain(cond, patch.condition)))})`,
       loss: `${money(patch.price)} SCORE, PAID NOW`,
     },
     {
@@ -374,72 +398,66 @@ export function drawCover(ctx, game) {
     },
   ];
 
+  const gap = 14;
+  const cx0 = 24;
+  const cw = (W - cx0 * 2 - gap * 2) / 3;
+  const cy = 494;
+  const ch = 92;
   options.forEach((o, i) => {
-    const ry = y + i * rowH;
+    const x = cx0 + i * (cw + gap);
     ctx.beginPath();
-    roundRectPath(ctx, x, ry, w, 89, 9);
-    ctx.fillStyle = o.safe ? 'rgba(6,20,20,0.86)' : 'rgba(8,12,15,0.86)';
+    roundRectPath(ctx, x, cy, cw, ch, 9);
+    ctx.fillStyle = o.safe ? 'rgba(40,56,48,0.96)' : 'rgba(64,42,24,0.96)';
     ctx.fill();
-    ctx.strokeStyle = o.safe ? 'rgba(69,214,196,0.55)' : 'rgba(240,162,58,0.4)';
+    ctx.strokeStyle = o.safe ? 'rgba(69,214,196,0.6)' : 'rgba(255,196,106,0.45)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    mono(ctx, o.n, x + 20, ry + 32, { size: 22, color: o.safe ? COLORS.teal : COLORS.amber });
-    text(ctx, o.label, x + 46, ry + 30, { size: 16, color: COLORS.ink, weight: '800', spacing: 1 });
-    mono(ctx, o.price ? `-${money(o.price)}` : 'FREE', x + w - 16, ry + 30, {
+    ctx.fillStyle = o.safe ? COLORS.teal : COLORS.amber;
+    ctx.fillRect(x, cy, 3, ch);
+
+    mono(ctx, o.n, x + 14, cy + 26, { size: 19, color: o.safe ? COLORS.teal : COLORS.amber });
+    text(ctx, o.label, x + 34, cy + 24, { size: 16, color: COLORS.ink, weight: '800', spacing: 0.8 });
+    mono(ctx, o.price ? `-${money(o.price)}` : 'FREE', x + cw - 12, cy + 24, {
       size: 15, color: o.safe ? COLORS.teal : COLORS.red, align: 'right',
     });
-    text(ctx, `PAYOFF  ${o.payoff}`, x + 46, ry + 54, {
-      size: 12, color: COLORS.teal, weight: '700', spacing: 0.25,
+    text(ctx, `PAYOFF  ${o.payoff}`, x + 14, cy + 50, {
+      size: 12, color: COLORS.teal, weight: '700', spacing: 0.2,
     });
-    text(ctx, `LOSS    ${o.loss}`, x + 46, ry + 73, {
-      size: 12, color: 'rgba(240,176,156,0.98)', weight: '700', spacing: 0.25,
+    text(ctx, `LOSS    ${o.loss}`, x + 14, cy + 72, {
+      size: 12, color: 'rgba(248,176,152,1)', weight: '700', spacing: 0.2,
     });
   });
 
-  // The tagline and the rival, on one card so neither sits over the playfield's brightest art.
-  const cy = y + 2 * rowH + 89 + 9;
-  panel(ctx, x, cy, w, 116, { radius: 8, cut: 0, rivets: 0, fill: 'rgba(7,13,16,0.9)' });
-  text(ctx, 'THE WALLET IS THE SCORE.', x + 16, cy + 22, {
-    size: 12.5, color: COLORS.amber, weight: '700', spacing: 1.2,
-  });
-  text(ctx, 'SN 000-347', x + w - 16, cy + 22, { size: 9.5, color: COLORS.muted, align: 'right', spacing: 1.2 });
-  ctx.beginPath();
-  ctx.moveTo(x + 16, cy + 34.5);
-  ctx.lineTo(x + w - 16, cy + 34.5);
-  ctx.strokeStyle = 'rgba(140,180,190,0.16)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  text(ctx, 'TO BEAT', x + 16, cy + 52, { size: 10.5, color: COLORS.muted, spacing: 2.6 });
-  text(ctx, RIVAL.name, x + 16, cy + 80, { size: 15, color: COLORS.ink, weight: '800', spacing: 1 });
-  mono(ctx, money(RIVAL.score), x + w - 16, cy + 82, { size: 21, color: COLORS.amber, align: 'right' });
-  text(ctx, `RANK ${RIVAL.rank} OF ${RIVAL.field}`, x + w - 16, cy + 100, {
-    size: 10.5, color: COLORS.muted, align: 'right', spacing: 1.2,
-  });
-
-  // Footer spec strip.
-  const fy = H - 50;
-  ctx.fillStyle = 'rgba(3,8,11,0.92)';
-  ctx.fillRect(0, fy, W, 50);
+  // Footer strip: the slogan, the serial, the rank, and the machine's spec.
+  const fy = H - 44;
+  ctx.fillStyle = 'rgba(60,38,20,0.96)';
+  ctx.fillRect(0, fy, W, 44);
   ctx.beginPath();
   ctx.moveTo(0, fy + 0.5);
   ctx.lineTo(W, fy + 0.5);
-  ctx.strokeStyle = 'rgba(240,162,58,0.55)';
+  ctx.strokeStyle = 'rgba(255,196,106,0.5)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  mono(ctx, '480 Hz LOGIC  ·  960 Hz PHYSICS  ·  2 FLIPPERS  ·  3 POP BUMPERS  ·  2 WIRE RAMPS  ·  2 ORBITS  ·  12 TARGETS  ·  3 BALLS', W / 2, fy + 31, {
-    size: 13, color: 'rgba(210,232,238,0.92)', align: 'center', weight: '700',
+  text(ctx, 'THE WALLET IS THE SCORE.', 28, fy + 16, {
+    size: 12.5, color: COLORS.amber, weight: '800', spacing: 1.2,
+  });
+  text(ctx, `SN 000-347  ·  RANK ${RIVAL.rank} OF ${RIVAL.field}  ·  BALL ${game.state.ballNumber} OF ${BALLS}`, W - 28, fy + 16, {
+    size: 10, color: COLORS.muted, align: 'right', spacing: 1.4,
+  });
+  mono(ctx, '480 Hz LOGIC · 960 Hz PHYSICS · 2 FLIPPERS · 3 POP BUMPERS · 2 WIRE RAMPS · 2 ORBITS · 12 TARGETS · 3 BALLS', W / 2, fy + 34, {
+    size: 11, color: 'rgba(255,236,206,0.86)', align: 'center', weight: '700',
   });
 }
 
 /** The rules card: three verbs, their prices, and the one law the table obeys. */
 export function drawRules(ctx, game) {
-  ctx.fillStyle = 'rgba(2,5,7,0.55)';
+  ctx.fillStyle = 'rgba(18,11,5,0.55)';
   ctx.fillRect(0, 0, W, H);
   const x = 42;
   const y = 42;
   const w = W - 84;
   const h = H - 84;
-  panel(ctx, x, y, w, h, { glow: 'rgba(69,214,196,0.2)', rivets: 8, fill: 'rgba(7,13,16,0.94)' });
+  panel(ctx, x, y, w, h, { glow: 'rgba(69,214,196,0.2)', rivets: 8, fill: 'rgba(26,17,8,0.95)' });
 
   text(ctx, 'HOW THE MACHINE WORKS', x + 30, y + 34, { size: 11, color: COLORS.teal, spacing: 4 });
   text(ctx, 'THE TABLE REMEMBERS', x + 30, y + 76, { size: 30, color: COLORS.ink, weight: '800', spacing: 1.4 });
@@ -508,7 +526,7 @@ export function drawRules(ctx, game) {
     const ch = 340;
     ctx.beginPath();
     roundRectPath(ctx, cx, cy, colW, ch, 10);
-    ctx.fillStyle = 'rgba(10,17,21,0.85)';
+    ctx.fillStyle = 'rgba(34,22,11,0.85)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(140,180,190,0.18)';
     ctx.stroke();

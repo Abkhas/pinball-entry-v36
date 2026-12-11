@@ -18,8 +18,14 @@ const ctx = canvas.getContext('2d', { alpha: false });
 canvas.width = FRAME.width;
 canvas.height = FRAME.height;
 
-// The table sits a little right of centre so the instrument panel keeps a clean column on the left.
-const cam = createCamera({ shift: { x: 150, y: 0 } });
+// The machine fills the frame: eye lowered and pulled back so the near end widens under the lens
+// and the cabinet body bleeds off both edges, rather than a small table floating in dead space.
+const cam = createCamera({
+  eye: { x: 0, y: -640, z: 560 },
+  target: { x: 0, y: 430, z: 0 },
+  zoom: 1.1,
+  shift: { x: 0, y: -55 },
+});
 
 let game = createGame({ seed: 0x5eed1 });
 
