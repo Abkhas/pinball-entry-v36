@@ -307,42 +307,42 @@ function drawAttract(ctx, game) {
 /** The cover: one headline decision, three priced answers, the rival, and the machine's spec. */
 export function drawCover(ctx, game) {
   // Top banner.
-  const g = ctx.createLinearGradient(0, 0, 0, 138);
-  g.addColorStop(0, 'rgba(3,8,11,0.95)');
-  g.addColorStop(1, 'rgba(3,8,11,0.55)');
+  const g = ctx.createLinearGradient(0, 0, 0, 142);
+  g.addColorStop(0, 'rgba(3,8,11,0.97)');
+  g.addColorStop(1, 'rgba(3,8,11,0.66)');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, 138);
+  ctx.fillRect(0, 0, W, 142);
   ctx.beginPath();
-  ctx.moveTo(0, 138);
-  ctx.lineTo(W, 138);
+  ctx.moveTo(0, 142);
+  ctx.lineTo(W, 142);
   ctx.strokeStyle = 'rgba(240,162,58,0.5)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  text(ctx, 'THE TABLE REMEMBERS · MODEL 347 · SELF-DEGRADING PINBALL', 28, 30, {
-    size: 10.5, color: COLORS.amber, spacing: 3.4,
+  text(ctx, 'THE TABLE REMEMBERS · MODEL 347 · SELF-DEGRADING PINBALL', 28, 31, {
+    size: 12, color: COLORS.amber, spacing: 3.2,
   });
-  text(ctx, `LIVE TABLE ${Math.round(game.condition)}% ${multText(game.mult)} · BALL ${game.state.ballNumber} OF ${BALLS}`, W - 28, 30, {
-    size: 10.5, color: COLORS.teal, align: 'right', spacing: 2.4,
+  text(ctx, `LIVE TABLE ${Math.round(game.condition)}% ${multText(game.mult)} · BALL ${game.state.ballNumber} OF ${BALLS}`, W - 28, 31, {
+    size: 12, color: COLORS.teal, align: 'right', spacing: 2.2,
   });
   // The decision, read off the live table: what it is worth now, and what one drain takes off it.
   const cond = game.condition;
   const afterDrain = Math.max(DAMAGE.floor, cond - DAMAGE.drain);
   const nextBall = Math.min(BALLS, game.state.ballNumber + 1);
-  text(ctx, `BALL ${game.state.ballNumber} IS LIVE AT ${Math.round(cond)}% (${multText(game.mult)}).`, 28, 74, {
-    size: 27, color: COLORS.ink, weight: '800', spacing: 0.4, shadow: 18, shadowColor: 'rgba(0,0,0,0.9)',
+  text(ctx, `BALL ${game.state.ballNumber} IS LIVE AT ${Math.round(cond)}% (${multText(game.mult)}).`, 28, 75, {
+    size: 28, color: COLORS.ink, weight: '800', spacing: 0.4, shadow: 18, shadowColor: 'rgba(0,0,0,0.9)',
   });
-  text(ctx, `THE FIRST DRAIN COSTS ${DAMAGE.drain}%: BALL ${nextBall} PLAYS AT ${Math.round(afterDrain)}% (${multText(DAMAGE.multiplier(afterDrain))}).`, 28, 110, {
-    size: 27, color: COLORS.amber, weight: '800', spacing: 0.2, shadow: 18, shadowColor: 'rgba(60,20,0,0.9)',
+  text(ctx, `THE FIRST DRAIN COSTS ${DAMAGE.drain}%: BALL ${nextBall} PLAYS AT ${Math.round(afterDrain)}% (${multText(DAMAGE.multiplier(afterDrain))}).`, 28, 111, {
+    size: 28, color: COLORS.amber, weight: '800', spacing: 0.2, shadow: 18, shadowColor: 'rgba(60,20,0,0.9)',
   });
 
   // The decision: three priced answers.
   const x = 24;
-  const y = 158;
-  const w = 372;
-  const rowH = 96;
-  text(ctx, 'WHAT DO YOU DO WITH THE BALL YOU HAVE LEFT?', x + 4, y - 10, {
-    size: 10, color: COLORS.muted, spacing: 2.2,
+  const y = 168;
+  const w = 396;
+  const rowH = 101;
+  text(ctx, 'WHAT DO YOU DO WITH THE BALL YOU HAVE LEFT?', x + 4, 154, {
+    size: 11, color: COLORS.muted, spacing: 2.2,
   });
 
   const patch = REPAIRS.find((r) => r.key === 'patch');
@@ -355,68 +355,79 @@ export function drawCover(ctx, game) {
       label: 'PATCH THE TABLE',
       price: patch.price,
       payoff: `+${patch.condition}% → ${Math.round(gain(cond, patch.condition))}% (${worth(cond + patch.condition)})`,
-      loss: `${money(patch.price)} SCORE. THE WALLET IS THE SCORE.`,
+      loss: `${money(patch.price)} SCORE, PAID NOW`,
     },
     {
       n: '2',
       label: 'REPLACE A FLIPPER',
       price: flipper.price,
-      payoff: `+${flipper.condition}% → ${Math.round(gain(cond, flipper.condition))}% (${worth(cond + flipper.condition)}), FULL FLIP POWER`,
-      loss: `${money(flipper.price)} SCORE. IT WEARS BACK IN ${DAMAGE.breakAt / DAMAGE.flipperWear} HITS.`,
+      payoff: `+${flipper.condition}% → ${Math.round(gain(cond, flipper.condition))}% · FULL FLIP POWER`,
+      loss: `${money(flipper.price)} SCORE · WEARS BACK`,
     },
     {
       n: '3',
       label: 'RIDE IT OUT',
       price: 0,
-      payoff: 'KEEP EVERY POINT YOU HAVE',
-      loss: `BALL ${nextBall} IS CAPPED AT ${multText(DAMAGE.multiplier(afterDrain))} UNTIL YOU PAY.`,
+      payoff: 'KEEP EVERY POINT · SAFE FOR GOOD',
+      loss: `BALL ${nextBall} CAPPED AT ${multText(DAMAGE.multiplier(afterDrain))}`,
       safe: true,
     },
   ];
 
   options.forEach((o, i) => {
-    const ry = y + 6 + i * rowH;
+    const ry = y + i * rowH;
     ctx.beginPath();
-    roundRectPath(ctx, x, ry, w, rowH - 12, 9);
+    roundRectPath(ctx, x, ry, w, 89, 9);
     ctx.fillStyle = o.safe ? 'rgba(6,20,20,0.86)' : 'rgba(8,12,15,0.86)';
     ctx.fill();
     ctx.strokeStyle = o.safe ? 'rgba(69,214,196,0.55)' : 'rgba(240,162,58,0.4)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    mono(ctx, o.n, x + 22, ry + 32, { size: 22, color: o.safe ? COLORS.teal : COLORS.amber });
-    text(ctx, o.label, x + 50, ry + 30, { size: 15, color: COLORS.ink, weight: '800', spacing: 1.2 });
-    mono(ctx, o.price ? `-${money(o.price)}` : 'FREE', x + w - 18, ry + 30, {
-      size: 14, color: o.safe ? COLORS.teal : COLORS.red, align: 'right',
+    mono(ctx, o.n, x + 20, ry + 32, { size: 22, color: o.safe ? COLORS.teal : COLORS.amber });
+    text(ctx, o.label, x + 46, ry + 30, { size: 16, color: COLORS.ink, weight: '800', spacing: 1 });
+    mono(ctx, o.price ? `-${money(o.price)}` : 'FREE', x + w - 16, ry + 30, {
+      size: 15, color: o.safe ? COLORS.teal : COLORS.red, align: 'right',
     });
-    text(ctx, `PAYOFF  ${o.payoff}`, x + 50, ry + 50, { size: 10.5, color: COLORS.teal, spacing: 0.4 });
-    text(ctx, `LOSS    ${o.loss}`, x + 50, ry + 68, { size: 10.5, color: 'rgba(232,170,150,0.95)', spacing: 0.4 });
-    if (o.safe) {
-      text(ctx, 'SAFE FOR GOOD', x + w - 18, ry + 50, { size: 9, color: COLORS.teal, align: 'right', spacing: 1.6 });
-    }
+    text(ctx, `PAYOFF  ${o.payoff}`, x + 46, ry + 54, {
+      size: 12, color: COLORS.teal, weight: '700', spacing: 0.25,
+    });
+    text(ctx, `LOSS    ${o.loss}`, x + 46, ry + 73, {
+      size: 12, color: 'rgba(240,176,156,0.98)', weight: '700', spacing: 0.25,
+    });
   });
 
-  // Rival, with a number and a rank.
-  const rw = 372;
-  const rx = W - 24 - rw;
-  const ry = y + 6 + 2 * rowH - 4;
-  text(ctx, 'TO BEAT', rx + rw, ry + 18, { size: 10, color: COLORS.muted, align: 'right', spacing: 3 });
-  mono(ctx, money(RIVAL.score), rx + rw, ry + 44, { size: 24, color: COLORS.ink, align: 'right' });
-  text(ctx, `${RIVAL.name} · RANK ${RIVAL.rank} OF ${RIVAL.field}`, rx + rw, ry + 62, {
-    size: 11, color: COLORS.amber, align: 'right', spacing: 1.6,
+  // The tagline and the rival, on one card so neither sits over the playfield's brightest art.
+  const cy = y + 2 * rowH + 89 + 9;
+  panel(ctx, x, cy, w, 116, { radius: 8, cut: 0, rivets: 0, fill: 'rgba(7,13,16,0.9)' });
+  text(ctx, 'THE WALLET IS THE SCORE.', x + 16, cy + 22, {
+    size: 12.5, color: COLORS.amber, weight: '700', spacing: 1.2,
+  });
+  text(ctx, 'SN 000-347', x + w - 16, cy + 22, { size: 9.5, color: COLORS.muted, align: 'right', spacing: 1.2 });
+  ctx.beginPath();
+  ctx.moveTo(x + 16, cy + 34.5);
+  ctx.lineTo(x + w - 16, cy + 34.5);
+  ctx.strokeStyle = 'rgba(140,180,190,0.16)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  text(ctx, 'TO BEAT', x + 16, cy + 52, { size: 10.5, color: COLORS.muted, spacing: 2.6 });
+  text(ctx, RIVAL.name, x + 16, cy + 80, { size: 15, color: COLORS.ink, weight: '800', spacing: 1 });
+  mono(ctx, money(RIVAL.score), x + w - 16, cy + 82, { size: 21, color: COLORS.amber, align: 'right' });
+  text(ctx, `RANK ${RIVAL.rank} OF ${RIVAL.field}`, x + w - 16, cy + 100, {
+    size: 10.5, color: COLORS.muted, align: 'right', spacing: 1.2,
   });
 
   // Footer spec strip.
-  const fy = H - 46;
+  const fy = H - 50;
   ctx.fillStyle = 'rgba(3,8,11,0.92)';
-  ctx.fillRect(0, fy, W, 46);
+  ctx.fillRect(0, fy, W, 50);
   ctx.beginPath();
   ctx.moveTo(0, fy + 0.5);
   ctx.lineTo(W, fy + 0.5);
   ctx.strokeStyle = 'rgba(240,162,58,0.55)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  mono(ctx, '480 Hz LOGIC  ·  960 Hz PHYSICS  ·  2 FLIPPERS  ·  3 POP BUMPERS  ·  2 WIRE RAMPS  ·  2 ORBITS  ·  12 TARGETS  ·  3 BALLS', W / 2, fy + 28, {
-    size: 12, color: 'rgba(210,232,238,0.9)', align: 'center', weight: '700',
+  mono(ctx, '480 Hz LOGIC  ·  960 Hz PHYSICS  ·  2 FLIPPERS  ·  3 POP BUMPERS  ·  2 WIRE RAMPS  ·  2 ORBITS  ·  12 TARGETS  ·  3 BALLS', W / 2, fy + 31, {
+    size: 13, color: 'rgba(210,232,238,0.92)', align: 'center', weight: '700',
   });
 }
 
