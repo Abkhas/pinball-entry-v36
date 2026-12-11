@@ -55,9 +55,9 @@ function drawRoom(ctx) {
   // The room is a lit workshop, not a void: warm brown walls with the machine's own lamps spilling
   // onto them. A dark frame around a dark table was the thing the art review kept flagging.
   const g = ctx.createLinearGradient(0, 0, 0, FRAME.height);
-  g.addColorStop(0, '#4a3020');
-  g.addColorStop(0.42, '#63442a');
-  g.addColorStop(1, '#33200f');
+  g.addColorStop(0, '#5c3d28');
+  g.addColorStop(0.42, '#6f4d31');
+  g.addColorStop(1, '#40280f');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, FRAME.width, FRAME.height);
 
@@ -347,8 +347,10 @@ function drawSurface(ctx, cam, game) {
   ctx.restore();
 
   // Stencils on the surface: painted cream on the warm board, dark ink where the paint is light.
-  surfaceText(ctx, cam, 'RAMP', -206, 612, 22, { color: 'rgba(255,240,214,0.72)', align: 'center' });
-  surfaceText(ctx, cam, 'RAMP', 206, 612, 22, { color: 'rgba(255,240,214,0.72)', align: 'center' });
+  // Stencilled on the bare lane above each mouth. Between the rail and bumper 1 there is no room at
+  // frame size (that corridor is what cropped the label to R_MP / RA_P), but the lane up here is clear.
+  surfaceText(ctx, cam, 'RAMP', -132, 735, 20, { color: 'rgba(255,242,218,0.82)', align: 'center' });
+  surfaceText(ctx, cam, 'RAMP', 132, 735, 20, { color: 'rgba(255,242,218,0.82)', align: 'center' });
   surfaceText(ctx, cam, 'ORBIT', -278, 470, 15, { color: 'rgba(206,255,246,0.6)', align: 'center' });
   surfaceText(ctx, cam, 'ORBIT', 278, 470, 15, { color: 'rgba(206,255,246,0.6)', align: 'center' });
   surfaceText(ctx, cam, 'POP', 0, 700, 16, { color: 'rgba(255,240,214,0.5)', align: 'center' });
@@ -651,7 +653,8 @@ function drawRamps(ctx, cam, game) {
       ctx.strokeStyle = 'rgba(255,226,160,0.7)';
       ctx.lineWidth = 1.6;
       ctx.stroke();
-      // The mouth names itself while it is open, so a ramp reads as a shot, not a scratch.
+      // The mouth names itself while it is open, so a ramp reads as a shot, not a scratch. Two
+      // letters only: the standup at x=+/-198 eats the left edge of this ring at frame size.
       text(ctx, 'LIT', m.x, m.y + mr * 0.35, {
         size: Math.max(8, mr * 0.62), color: '#ffeec2', align: 'center', weight: '800', spacing: 0.6,
       });

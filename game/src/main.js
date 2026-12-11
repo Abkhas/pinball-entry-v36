@@ -20,11 +20,13 @@ canvas.height = FRAME.height;
 
 // The machine fills the frame: eye lowered and pulled back so the near end widens under the lens
 // and the cabinet body bleeds off both edges, rather than a small table floating in dead space.
+// The fit is then trimmed just enough that the whole playfield — top arc at y=840 down to the drain
+// at y=0 — lands between screen 134 and 506, clear of the 120px banner and the card band.
 const cam = createCamera({
   eye: { x: 0, y: -640, z: 560 },
   target: { x: 0, y: 430, z: 0 },
-  zoom: 1.1,
-  shift: { x: 0, y: -55 },
+  zoom: 0.95,
+  shift: { x: 0, y: -82 },
 });
 
 let game = createGame({ seed: 0x5eed1 });
