@@ -2,3 +2,4 @@ out/
 node_modules/
 *.log
 tmp/
+transcripts.tar.gz
